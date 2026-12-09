@@ -34,9 +34,14 @@ Dans **Project configuration → Environment variables** :
 |---|---|
 | `NETLIFY_SITE_ID` | Project ID de ton site (Project details) |
 | `NETLIFY_AUTH_TOKEN` | Ton jeton d'accès personnel (User settings → Applications → Personal access tokens) |
+| `GBAKA_CODE` | Le code secret de ton choix. L'app le demande une fois sur chaque appareil ; sans lui, personne ne peut lire ni modifier tes données. |
 
 Puis **Deploys → Trigger deploy → Deploy site**.
 
 ## Note sur la synchronisation
 
-Les données se rafraîchissent automatiquement à chaque fois que tu reviens sur l'onglet/l'app (par exemple en revenant d'une autre appli sur ton téléphone). Si tu modifies en même temps sur deux appareils exactement au même moment, la dernière sauvegarde écrase l'autre — évite de saisir simultanément sur deux appareils à la fois.
+Les données se rafraîchissent automatiquement à chaque fois que tu reviens sur l'onglet/l'app (par exemple en revenant d'une autre appli sur ton téléphone). Si deux appareils modifient presque en même temps, le second ne peut plus écraser le premier : l'app recharge la version la plus récente et te prévient de refaire ta dernière modification.
+
+## Sauvegardes
+
+Une copie des données est gardée au plus une fois par heure quand tu fais des modifications (les 60 plus récentes). Pour revenir en arrière : onglet **Caisse → 🛟 Sauvegardes**, puis **Restaurer**. Les données actuelles sont d'abord sauvegardées, donc tu peux toujours annuler une restauration.

@@ -206,7 +206,7 @@
     margin-top:6px;
     border-color:var(--amber) !important;
   }
-  select, input[type="text"], input[type="number"], input[type="date"]{
+  select, input[type="text"], input[type="number"], input[type="date"], input[type="password"]{
     font-family:'Inter', sans-serif;
     font-size:13.5px;
     background:var(--panel);
@@ -240,33 +240,69 @@
     margin-top:4px;
   }
   button.addbtn:hover{background:rgba(242,169,59,0.1);}
-  button.addbtn.depot{border-color:var(--expense);color:var(--expense);}
-  button.addbtn.depot:hover{background:rgba(214,90,69,0.1);}
-  button.addbtn.retrait{border-color:var(--income);color:var(--income);}
-  button.addbtn.retrait:hover{background:rgba(76,175,125,0.1);}
-  .ep-actions{display:flex;gap:8px;flex-wrap:wrap;}
+  button.addbtn.depot{border-color:var(--income);color:var(--income);}
+  button.addbtn.depot:hover{background:rgba(76,175,125,0.1);}
+  button.addbtn.retrait{border-color:var(--expense);color:var(--expense);}
+  button.addbtn.retrait:hover{background:rgba(214,90,69,0.1);}
+  .ep-actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px;}
 
   /* Epargne */
-  .ep-top{
-    display:flex;
-    align-items:center;
-    gap:10px;
-    flex-wrap:wrap;
-    margin-bottom:6px;
+  .ep-resume{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:16px;
+    margin-bottom:12px;
+    text-align:center;
   }
-  .ep-sens{max-width:130px;font-family:'JetBrains Mono', monospace !important;font-size:12px !important;}
-  .ep-interne{
-    display:flex;
-    align-items:center;
-    gap:6px;
-    font-size:11.5px;
-    color:var(--text-soft);
-    cursor:pointer;
-    user-select:none;
+  .ep-resume-label{margin:0;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--text-soft);}
+  .ep-resume-valeur{margin:6px 0 8px;font-family:'JetBrains Mono', monospace;font-size:24px;font-weight:700;color:var(--income);}
+  .ep-resume-valeur.negatif{color:var(--expense);}
+  .ep-resume-detail{margin:2px 0 0;font-size:12px;color:var(--text-soft);}
+  .ep-resume-detail b{font-family:'JetBrains Mono', monospace;font-weight:600;color:var(--text);}
+  .ep-item{border-bottom:1px solid var(--border);}
+  .ep-ligne{
+    display:flex;align-items:center;gap:10px;width:100%;
+    background:none;border:none;color:var(--text);text-align:left;
+    padding:11px 2px;cursor:pointer;font:inherit;
   }
+  .ep-ligne-date{font-family:'JetBrains Mono', monospace;font-size:11.5px;color:var(--text-soft);width:52px;flex:none;}
+  .ep-ligne-note{flex:1;min-width:0;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .ep-tag{font-size:10px;color:var(--text-soft);border:1px solid var(--border);border-radius:4px;padding:1px 5px;margin-left:6px;}
+  .ep-ligne-montant{font-family:'JetBrains Mono', monospace;font-size:13.5px;font-weight:600;flex:none;}
+  .ep-ligne-montant.depot{color:var(--income);}
+  .ep-ligne-montant.retrait{color:var(--expense);}
+  .ep-item.ouvert .ep-ligne{color:var(--amber);}
+  .ep-edit{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:2px 0 14px;}
+  .ep-edit .plein{grid-column:1 / -1;}
+  .ep-edit input[type="number"].depot{color:var(--income);}
+  .ep-edit input[type="number"].retrait{color:var(--expense);}
+  .ep-interne{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-soft);cursor:pointer;user-select:none;}
   .ep-interne input{width:auto;accent-color:var(--amber);}
-  .ep-montant.depot{color:var(--expense);}
-  .ep-montant.retrait{color:var(--income);}
+  .ep-edit-actions{display:flex;justify-content:space-between;align-items:center;}
+  .ep-suppr{background:none;border:none;color:var(--expense);font-size:12.5px;cursor:pointer;padding:6px 0;}
+  .ep-ok{background:var(--amber);color:#1A1512;border:none;border-radius:6px;padding:7px 16px;font-weight:600;cursor:pointer;}
+
+  /* Code secret, alertes, sauvegardes */
+  .ecran-code{position:fixed;inset:0;background:var(--bg);z-index:3000;display:flex;align-items:center;justify-content:center;padding:16px;}
+  .ecran-code[hidden], .alerte[hidden]{display:none;}
+  .ecran-code form{width:100%;max-width:320px;text-align:center;}
+  .ecran-code h2{font-family:'JetBrains Mono', monospace;color:var(--amber);letter-spacing:2px;margin:0 0 8px;}
+  .ecran-code p{color:var(--text-soft);font-size:13.5px;margin:0 0 16px;}
+  .ecran-code input{text-align:center;font-size:16px;margin-bottom:10px;}
+  .ecran-code button{width:100%;background:var(--amber);color:#1A1512;border:none;border-radius:6px;padding:11px;font-weight:700;font-size:14px;cursor:pointer;}
+  .alerte{
+    display:flex;gap:10px;align-items:flex-start;
+    background:rgba(214,90,69,0.12);border:1px solid var(--expense);color:var(--text);
+    border-radius:8px;padding:10px 12px;margin-bottom:14px;font-size:13px;
+  }
+  .alerte span{flex:1;}
+  .alerte button{background:none;border:none;color:var(--text-soft);font-size:16px;cursor:pointer;padding:0;}
+  .sauvegardes{margin-top:24px;border-top:1px solid var(--border);padding-top:14px;}
+  .sauvegardes summary{cursor:pointer;color:var(--text-soft);font-size:13px;}
+  .sauvegardes .reconcile-hint{display:block;margin:8px 0;}
+  .sauvegarde-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--border);font-size:13px;}
+  .sauvegarde-row .addbtn{margin-top:0;padding:6px 10px;}
 
   /* Chart */
   .chart{
@@ -403,7 +439,16 @@
 </style>
 </head>
 <body>
+<div class="ecran-code" id="ecranCode" hidden>
+  <form id="formCode">
+    <h2>GBAKA</h2>
+    <p id="ecranCodeMessage">Entrez le code secret pour accéder à vos données.</p>
+    <input type="password" id="champCode" autocomplete="current-password" placeholder="Code secret" aria-label="Code secret">
+    <button type="submit">Ouvrir</button>
+  </form>
+</div>
 <div class="wrap">
+  <div class="alerte" id="alerte" role="alert" hidden><span></span><button id="alerteFermer" aria-label="Fermer">✕</button></div>
   <header>
     <div class="plaque">GBAKA</div>
     <p class="subtitle">Suivi de caisse — recettes &amp; entretien</p>
@@ -455,34 +500,28 @@
     <p class="section-label">Tendance des recettes (12 derniers mois)</p>
     <div class="chart" id="chart"></div>
     <p class="chart-detail" id="chartDetail" aria-live="polite"></p>
+
+    <details class="sauvegardes" id="detailsSauvegardes">
+      <summary>🛟 Sauvegardes — revenir en arrière</summary>
+      <span class="reconcile-hint">Une copie des données est gardée au plus une fois par heure quand vous faites des modifications. Restaurer une copie sauvegarde d'abord les données actuelles.</span>
+      <div id="listeSauvegardes"></div>
+    </details>
   </div>
 
   <div class="view" id="view-epargne">
     <p class="section-label">Épargne — compte séparé de la caisse</p>
-    <div class="reconcile-box">
-      <div class="reconcile-row">
-        <label>Solde du compte épargne<br><span class="reconcile-hint">Dépôts − retraits, toutes transactions confondues</span></label>
-        <span class="ecart ok" id="soldeEpargne">0</span>
-      </div>
-      <div class="reconcile-row">
-        <label>Total des dépôts</label>
-        <span class="ecart ok" id="totalDepots">0</span>
-      </div>
-      <div class="reconcile-row">
-        <label>Total des retraits</label>
-        <span class="ecart ok" id="totalRetraits">0</span>
-      </div>
-      <div class="reconcile-row" style="margin-bottom:0;">
-        <label>Impact sur la caisse<br><span class="reconcile-hint">Seules les transactions liées à la caisse comptent ici</span></label>
-        <span class="ecart ok" id="epargneImpact">0</span>
-      </div>
+    <div class="ep-resume">
+      <p class="ep-resume-label">Solde épargne</p>
+      <p class="ep-resume-valeur" id="soldeEpargne">0</p>
+      <p class="ep-resume-detail">Dépôts <b id="totalDepots">0</b> · Retraits <b id="totalRetraits">0</b></p>
+      <p class="ep-resume-detail" id="epargneImpactLigne" hidden>Pris dans la caisse : <b id="epargneImpact">0</b></p>
+    </div>
+    <div class="ep-actions">
+      <button class="addbtn depot" id="btnAddDepot">+ Dépôt</button>
+      <button class="addbtn retrait" id="btnAddRetrait">− Retrait</button>
     </div>
     <p class="section-label">Transactions</p>
     <div id="epargneList"></div>
-    <div class="ep-actions">
-      <button class="addbtn depot" id="btnAddDepot">+ Dépôt</button>
-      <button class="addbtn retrait" id="btnAddRetrait">+ Retrait</button>
-    </div>
   </div>
 
   <div class="view" id="view-acquisition">
@@ -627,26 +666,152 @@ function formatFCFA(n){
 }
 
 // --- Persistence ---
-async function loadData(){
-  try{
-    const res = await fetch('/.netlify/functions/gbaka-data');
-    if(res.ok){
-      const json = await res.json();
-      if(json && json.value){
-        data = JSON.parse(json.value);
-        migrateData();
-      }
-    }
-  } catch(e){ /* first use, keep defaults */ }
+const API = '/.netlify/functions/gbaka-data';
+const CLE_CODE = 'gbaka-code';
+let revServeur = 0;          // numéro de version des données reçues du serveur
+let donneesChargees = false; // tant que false, on n'envoie jamais rien (évite d'écraser avec des données vides)
+let enregistrementsEnCours = 0;
+let fileEnregistrement = Promise.resolve();
+
+function lireCode(){ try{ return localStorage.getItem(CLE_CODE) || ''; } catch(e){ return ''; } }
+function ecrireCode(c){ try{ c ? localStorage.setItem(CLE_CODE, c) : localStorage.removeItem(CLE_CODE); } catch(e){} }
+
+async function appelApi(url, options){
+  const opts = options || {};
+  const res = await fetch(url, {
+    ...opts,
+    headers: { 'Content-Type': 'application/json', 'x-gbaka-code': lireCode(), ...(opts.headers||{}) },
+    cache: 'no-store'
+  });
+  let json = null;
+  try{ json = await res.json(); } catch(e){}
+  if(res.status === 401){
+    ecrireCode('');
+    demanderCode('Code incorrect. Entrez le code secret de l\'app.');
+    throw new Error('code');
+  }
+  if(res.status === 500 && json && json.error){
+    demanderCode(json.error);
+    throw new Error(json.error);
+  }
+  return { status: res.status, json };
 }
-async function saveData(){
+
+function appliquerDonneesServeur(value, rev){
+  revServeur = Number(rev) || 0;
+  if(value){
+    data = JSON.parse(value);
+    migrateData();
+  }
+}
+
+// Renvoie true si les données ont bien été lues depuis le serveur
+async function loadData(){
+  if(!lireCode()){ demanderCode(); return false; }
   try{
-    await fetch('/.netlify/functions/gbaka-data', {
+    const { status, json } = await appelApi(API);
+    if(status !== 200 || !json) return false;
+    appliquerDonneesServeur(json.value, json.rev);
+    donneesChargees = true;
+    return true;
+  } catch(e){ return false; }
+}
+
+function saveData(){
+  // Les enregistrements partent un par un, chacun avec le dernier numéro de version
+  fileEnregistrement = fileEnregistrement.then(envoyerDonnees, envoyerDonnees);
+  return fileEnregistrement;
+}
+async function envoyerDonnees(){
+  if(!donneesChargees) return;
+  enregistrementsEnCours++;
+  try{
+    const { status, json } = await appelApi(API, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ value: JSON.stringify(data) })
+      body: JSON.stringify({ value: JSON.stringify(data), rev: revServeur })
     });
-  } catch(e){ console.error('Erreur de sauvegarde', e); }
+    if(status === 200 && json){
+      revServeur = json.rev;
+    } else if(status === 409 && json){
+      appliquerDonneesServeur(json.value, json.rev);
+      renderTout();
+      afficherAlerte('Les données ont été modifiées sur un autre appareil. La version la plus récente a été rechargée : refaites votre dernière modification si elle n\'apparaît pas.');
+    } else {
+      afficherAlerte('Erreur d\'enregistrement' + (json && json.error ? ' : ' + json.error : '') + '. Vérifiez votre connexion.');
+    }
+  } catch(e){
+    if(e.message !== 'code') afficherAlerte('Pas de connexion : la dernière modification n\'a pas été enregistrée.');
+  } finally {
+    enregistrementsEnCours--;
+  }
+}
+
+function afficherAlerte(texte){
+  const el = document.getElementById('alerte');
+  el.querySelector('span').textContent = texte;
+  el.hidden = false;
+}
+
+function demanderCode(message){
+  const ecran = document.getElementById('ecranCode');
+  document.getElementById('ecranCodeMessage').textContent = message || 'Entrez le code secret pour accéder à vos données.';
+  ecran.hidden = false;
+  setTimeout(()=>document.getElementById('champCode').focus(), 50);
+}
+
+async function validerCode(e){
+  e.preventDefault();
+  const champ = document.getElementById('champCode');
+  const code = champ.value.trim();
+  if(!code) return;
+  ecrireCode(code);
+  champ.value = '';
+  document.getElementById('ecranCode').hidden = true;
+  if(await loadData()) renderTout();
+}
+
+// --- Sauvegardes (revenir en arrière) ---
+async function chargerSauvegardes(){
+  const liste = document.getElementById('listeSauvegardes');
+  liste.innerHTML = '<div class="empty">Chargement…</div>';
+  try{
+    const { status, json } = await appelApi(API + '?sauvegardes=1');
+    const items = (status === 200 && json && json.sauvegardes) || [];
+    if(!items.length){
+      liste.innerHTML = '<div class="empty">Aucune sauvegarde pour l\'instant. Une copie est faite au plus une fois par heure, quand vous modifiez les données.</div>';
+      return;
+    }
+    liste.innerHTML = items.map(s=>{
+      const d = new Date(s.date);
+      const libelle = d.toLocaleDateString('fr-FR', { weekday:'short', day:'numeric', month:'short', year:'numeric' })
+        + ' à ' + d.toLocaleTimeString('fr-FR', { hour:'2-digit', minute:'2-digit' });
+      return `<div class="sauvegarde-row"><span>${libelle}</span><button class="addbtn" data-cle="${s.cle}">Restaurer</button></div>`;
+    }).join('');
+    liste.querySelectorAll('button[data-cle]').forEach(b=>{
+      b.addEventListener('click', ()=>restaurerSauvegarde(b.dataset.cle, b.previousElementSibling.textContent));
+    });
+  } catch(e){
+    liste.innerHTML = '<div class="empty">Impossible de charger les sauvegardes.</div>';
+  }
+}
+async function restaurerSauvegarde(cle, libelle){
+  if(!confirm(`Revenir aux données du ${libelle} ?\n\nLes données actuelles seront d'abord sauvegardées : vous pourrez y revenir.`)) return;
+  await fileEnregistrement;
+  try{
+    const { status, json } = await appelApi(API, { method:'POST', body: JSON.stringify({ restaurer: cle, rev: revServeur }) });
+    if(status === 200 && json){
+      appliquerDonneesServeur(json.value, json.rev);
+      renderTout();
+      chargerSauvegardes();
+      afficherAlerte(`Données du ${libelle} restaurées.`);
+    } else if(status === 409 && json){
+      appliquerDonneesServeur(json.value, json.rev);
+      renderTout();
+      afficherAlerte('Les données venaient de changer sur un autre appareil. Rechargées : réessayez la restauration.');
+    } else {
+      afficherAlerte('Restauration impossible' + (json && json.error ? ' : ' + json.error : '.'));
+    }
+  } catch(e){}
 }
 
 let saveTimeout = null;
@@ -655,6 +820,7 @@ function scheduleSave(){
   showSaveStatus('En attente…');
   if(saveTimeout) clearTimeout(saveTimeout);
   saveTimeout = setTimeout(async ()=>{
+    saveTimeout = null;
     await saveData();
     showSaveStatus('Enregistré ✓', true);
   }, 700);
@@ -991,13 +1157,36 @@ async function verifierNotificationsAVenir(){
 // --- Épargne (compte separe, avec transactions internes) ---
 function majTotauxEpargne(){
   const solde = soldeEpargne();
-  const impact = epargneImpactCaisse();
   const soldeEl = document.getElementById('soldeEpargne');
   soldeEl.textContent = formatFCFA(solde);
-  soldeEl.className = 'ecart ' + (solde >= 0 ? 'ok' : 'bad');
+  soldeEl.className = 'ep-resume-valeur' + (solde < 0 ? ' negatif' : '');
   document.getElementById('totalDepots').textContent = formatFCFA(sommeEpargne('depot', false));
   document.getElementById('totalRetraits').textContent = formatFCFA(sommeEpargne('retrait', false));
-  document.getElementById('epargneImpact').textContent = formatFCFA(impact);
+  // "Pris dans la caisse" n'est utile que s'il y a des transactions hors caisse
+  const aDesInternes = data.epargne.some(e=>e.interne);
+  document.getElementById('epargneImpactLigne').hidden = !aDesInternes;
+  document.getElementById('epargneImpact').textContent = formatFCFA(epargneImpactCaisse());
+}
+
+let epargneOuverte = null; // index dans data.epargne de la transaction en cours de modification
+
+function echapper(t){
+  return String(t ?? '').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function dateCourte(d){
+  if(!d) return '';
+  const [y,m,j] = d.split('-').map(Number);
+  const date = new Date(y, m-1, j);
+  const memeAnnee = y === new Date().getFullYear();
+  return date.toLocaleDateString('fr-FR', memeAnnee ? { day:'numeric', month:'short' } : { day:'numeric', month:'short', year:'2-digit' });
+}
+function ligneEpargneHTML(e){
+  const sens = e.sens === 'retrait' ? 'retrait' : 'depot';
+  const libelle = e.note ? echapper(e.note) : (sens === 'retrait' ? 'Retrait' : 'Dépôt');
+  const montant = Number(e.montant) || 0;
+  return `<span class="ep-ligne-date">${dateCourte(e.date)}</span>
+    <span class="ep-ligne-note">${libelle}${e.interne ? '<span class="ep-tag">hors caisse</span>' : ''}</span>
+    <span class="ep-ligne-montant ${sens}">${montant ? (sens === 'retrait' ? '− ' : '+ ') + montant.toLocaleString('fr-FR') : '—'}</span>`;
 }
 
 function renderEpargne(){
@@ -1008,57 +1197,85 @@ function renderEpargne(){
     list.innerHTML = `<div class="empty">Aucune transaction d'épargne pour l'instant.</div>`;
     return;
   }
-  list.innerHTML = data.epargne.map((e, idx)=>`
-    <div class="expense-row-wrap" data-idx="${idx}">
-      <div class="ep-top">
-        <select class="ep-sens">
-          <option value="depot" ${e.sens !== 'retrait' ? 'selected' : ''}>↓ Dépôt</option>
-          <option value="retrait" ${e.sens === 'retrait' ? 'selected' : ''}>↑ Retrait</option>
-        </select>
-        <label class="ep-interne">
-          <input type="checkbox" class="ep-interne-chk" ${e.interne ? 'checked' : ''}>
-          transaction interne (n'affecte pas la caisse)
-        </label>
-      </div>
-      <div class="expense-row" style="grid-template-columns:130px 1fr 110px 28px;">
-        <input type="date" class="ep-date" value="${e.date || todayDateKey()}">
-        <input type="text" class="ep-note" placeholder="Note (facultatif)…" value="${e.note || ''}">
-        <input type="number" class="ep-montant ${e.sens === 'retrait' ? 'retrait' : 'depot'}" placeholder="Montant" value="${e.montant || ''}">
-        <button class="expense-remove" title="Supprimer">✕</button>
-      </div>
-    </div>
-  `).join('');
+  // Plus récentes en premier
+  const ordre = data.epargne.map((e, idx)=>idx)
+    .sort((a,b)=>(data.epargne[b].date||'').localeCompare(data.epargne[a].date||'') || b-a);
 
-  list.querySelectorAll('.expense-row-wrap').forEach(wrap=>{
-    const idx = Number(wrap.getAttribute('data-idx'));
-    wrap.querySelector('.ep-sens').addEventListener('change', async (e)=>{
-      data.epargne[idx].sens = e.target.value;
+  list.innerHTML = ordre.map(idx=>{
+    const e = data.epargne[idx];
+    const ouvert = idx === epargneOuverte;
+    const sens = e.sens === 'retrait' ? 'retrait' : 'depot';
+    return `<div class="ep-item${ouvert ? ' ouvert' : ''}" data-idx="${idx}">
+      <button class="ep-ligne" aria-expanded="${ouvert}">${ligneEpargneHTML(e)}</button>
+      ${ouvert ? `<div class="ep-edit">
+        <select class="ep-sens" aria-label="Type">
+          <option value="depot" ${sens === 'depot' ? 'selected' : ''}>+ Dépôt</option>
+          <option value="retrait" ${sens === 'retrait' ? 'selected' : ''}>− Retrait</option>
+        </select>
+        <input type="date" class="ep-date" value="${e.date || todayDateKey()}" aria-label="Date">
+        <input type="number" inputmode="numeric" class="ep-montant plein ${sens}" placeholder="Montant (FCFA)" value="${e.montant || ''}" aria-label="Montant">
+        <input type="text" class="ep-note plein" placeholder="Note (facultatif)" value="${echapper(e.note)}" aria-label="Note">
+        <label class="ep-interne plein">
+          <input type="checkbox" class="ep-interne-chk" ${e.interne ? 'checked' : ''}>
+          Hors caisse (n'affecte pas la caisse du gbaka)
+        </label>
+        <div class="ep-edit-actions plein">
+          <button class="ep-suppr">Supprimer</button>
+          <button class="ep-ok">OK</button>
+        </div>
+      </div>` : ''}
+    </div>`;
+  }).join('');
+
+  list.querySelectorAll('.ep-item').forEach(item=>{
+    const idx = Number(item.getAttribute('data-idx'));
+    item.querySelector('.ep-ligne').addEventListener('click', ()=>{
+      epargneOuverte = epargneOuverte === idx ? null : idx;
+      renderEpargne();
+    });
+    if(idx !== epargneOuverte) return;
+
+    const e = data.epargne[idx];
+    const majLigne = ()=>{ item.querySelector('.ep-ligne').innerHTML = ligneEpargneHTML(e); };
+    item.querySelector('.ep-sens').addEventListener('change', async (ev)=>{
+      e.sens = ev.target.value;
       await saveData();
       renderEpargne();
       renderDashboard();
     });
-    wrap.querySelector('.ep-interne-chk').addEventListener('change', async (e)=>{
-      data.epargne[idx].interne = e.target.checked;
-      await saveData();
+    item.querySelector('.ep-interne-chk').addEventListener('change', async (ev)=>{
+      e.interne = ev.target.checked;
+      majLigne();
       majTotauxEpargne();
       renderDashboard();
-    });
-    wrap.querySelector('.ep-date').addEventListener('change', async (e)=>{
-      data.epargne[idx].date = e.target.value;
       await saveData();
     });
-    wrap.querySelector('.ep-note').addEventListener('input', (e)=>{
-      data.epargne[idx].note = e.target.value;
+    item.querySelector('.ep-date').addEventListener('change', async (ev)=>{
+      e.date = ev.target.value;
+      majLigne();
+      await saveData();
+    });
+    item.querySelector('.ep-note').addEventListener('input', (ev)=>{
+      e.note = ev.target.value;
+      majLigne();
       scheduleSave();
     });
-    wrap.querySelector('.ep-montant').addEventListener('input', (e)=>{
-      data.epargne[idx].montant = Number(e.target.value) || 0;
+    item.querySelector('.ep-montant').addEventListener('input', (ev)=>{
+      e.montant = Number(ev.target.value) || 0;
+      majLigne();
       scheduleSave();
       renderDashboard();
       majTotauxEpargne();
     });
-    wrap.querySelector('.expense-remove').addEventListener('click', async ()=>{
+    item.querySelector('.ep-ok').addEventListener('click', ()=>{
+      epargneOuverte = null;
+      renderEpargne();
+    });
+    item.querySelector('.ep-suppr').addEventListener('click', async ()=>{
+      const m = Number(e.montant) || 0;
+      if(m && !confirm(`Supprimer cette transaction de ${formatFCFA(m)} ?`)) return;
       data.epargne.splice(idx, 1);
+      epargneOuverte = null;
       await saveData();
       renderEpargne();
       renderDashboard();
@@ -1067,8 +1284,11 @@ function renderEpargne(){
 }
 async function addEpargne(sens){
   data.epargne.push({ date: todayDateKey(), montant: 0, note: '', sens: sens, interne: false });
-  await saveData();
+  epargneOuverte = data.epargne.length - 1;
   renderEpargne();
+  const champ = document.querySelector('.ep-item.ouvert .ep-montant');
+  if(champ) champ.focus();
+  await saveData();
 }
 
 // --- Acquisition du véhicule ---
@@ -1273,7 +1493,28 @@ function switchView(viewName){
   if(viewName === 'acquisition'){ renderAcquisition(); }
 }
 
+function renderTout(){
+  renderDashboard();
+  renderDaysGrid();
+  renderExpensesList();
+  updateMonthTotalLabel();
+  verifierNotificationsAVenir();
+  const activeView = document.querySelector('.tab.active');
+  if(activeView){
+    const v = activeView.getAttribute('data-view');
+    if(v === 'avenir'){ renderChargesAVenir(); } else { renderAvenirBanner(); }
+    if(v === 'caisse'){ renderChart(); renderReconciliation(); }
+    if(v === 'epargne'){ renderEpargne(); }
+    if(v === 'historique'){ renderHistorique(); }
+    if(v === 'entretien'){ renderEntretien(); }
+    if(v === 'acquisition'){ renderAcquisition(); }
+  }
+}
+
 async function init(){
+  document.getElementById('formCode').addEventListener('submit', validerCode);
+  document.getElementById('alerteFermer').addEventListener('click', ()=>{ document.getElementById('alerte').hidden = true; });
+  document.getElementById('detailsSauvegardes').addEventListener('toggle', (e)=>{ if(e.target.open) chargerSauvegardes(); });
   await loadData();
 
   const picker = document.getElementById('monthPicker');
@@ -1305,24 +1546,9 @@ async function init(){
   async function refreshFromServer(){
     const active = document.activeElement;
     const enTrainDeSaisir = active && (active.tagName === 'INPUT' || active.tagName === 'SELECT');
-    if(enTrainDeSaisir) return;
-
-    await loadData();
-    renderDashboard();
-    renderDaysGrid();
-    renderExpensesList();
-    updateMonthTotalLabel();
-    await verifierNotificationsAVenir();
-    const activeView = document.querySelector('.tab.active');
-    if(activeView){
-      const v = activeView.getAttribute('data-view');
-      if(v === 'avenir'){ renderChargesAVenir(); } else { renderAvenirBanner(); }
-      if(v === 'caisse'){ renderChart(); renderReconciliation(); }
-      if(v === 'epargne'){ renderEpargne(); }
-      if(v === 'historique'){ renderHistorique(); }
-      if(v === 'entretien'){ renderEntretien(); }
-      if(v === 'acquisition'){ renderAcquisition(); }
-    }
+    if(enTrainDeSaisir || saveTimeout || enregistrementsEnCours > 0) return;
+    if(document.getElementById('ecranCode').hidden === false) return;
+    if(await loadData()) renderTout();
   }
 
   document.addEventListener('visibilitychange', ()=>{
