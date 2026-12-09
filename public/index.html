@@ -260,6 +260,14 @@
   .ep-resume-valeur.negatif{color:var(--expense);}
   .ep-resume-detail{margin:2px 0 0;font-size:12px;color:var(--text-soft);}
   .ep-resume-detail b{font-family:'JetBrains Mono', monospace;font-weight:600;color:var(--text);}
+  .ep-versement{
+    display:flex;align-items:center;gap:10px;
+    border:1px solid var(--amber);border-radius:10px;
+    padding:12px 14px;margin-bottom:10px;background:rgba(242,169,59,0.06);
+  }
+  .ep-versement-texte{flex:1;min-width:0;font-size:13px;color:var(--text-soft);}
+  .ep-versement-texte b{display:block;font-family:'JetBrains Mono', monospace;font-size:15px;color:var(--text);margin-top:2px;}
+  .ep-versement button{background:var(--amber);color:#1A1512;border:none;border-radius:6px;padding:9px 12px;font-weight:700;font-size:12.5px;cursor:pointer;flex:none;}
   .ep-item{border-bottom:1px solid var(--border);}
   .ep-ligne{
     display:flex;align-items:center;gap:10px;width:100%;
@@ -515,6 +523,7 @@
       <p class="ep-resume-detail">Dépôts <b id="totalDepots">0</b> · Retraits <b id="totalRetraits">0</b></p>
       <p class="ep-resume-detail" id="epargneImpactLigne" hidden>Venu de la caisse (net) : <b id="epargneImpact">0</b></p>
     </div>
+    <div id="epVersements"></div>
     <div class="ep-actions">
       <button class="addbtn depot" id="btnAddDepot">+ Dépôt</button>
       <button class="addbtn retrait" id="btnAddRetrait">− Retrait</button>
@@ -1167,6 +1176,56 @@ function majTotauxEpargne(){
   document.getElementById('epargneImpact').textContent = formatFCFA(epargneImpactCaisse());
 }
 
+// --- Versement du solde du mois en épargne ---
+function nomMois(mk){
+  const [y,m] = mk.split('-').map(Number);
+  return new Date(y, m-1, 1).toLocaleDateString('fr-FR', { month:'long', year:'numeric' });
+}
+function soldeDuMois(mk){
+  const t = monthTotal(mk);
+  return t.gains - t.depenses;
+}
+// Un mois est déjà versé si un dépôt porte ce mois, ou (anciennes saisies)
+// si un dépôt venu de la caisse a exactement le montant du solde de ce mois.
+function moisDejaVerse(mk){
+  const solde = soldeDuMois(mk);
+  return data.epargne.some(e=>e.sens === 'depot' && (e.mois === mk || (!e.mois && !e.interne && Number(e.montant) === solde)));
+}
+// Mois proposés : le mois précédent et le mois en cours, s'ils ont un solde positif non versé
+function moisAVerser(){
+  const now = new Date();
+  const cles = [-1, 0].map(dec=>{
+    const d = new Date(now.getFullYear(), now.getMonth()+dec, 1);
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+  });
+  return cles.filter(mk=>soldeDuMois(mk) > 0 && !moisDejaVerse(mk));
+}
+function renderVersements(){
+  const zone = document.getElementById('epVersements');
+  const enCours = todayMonthKey();
+  zone.innerHTML = moisAVerser().map(mk=>`
+    <div class="ep-versement">
+      <div class="ep-versement-texte">Solde de ${nomMois(mk)}${mk === enCours ? ' (en cours)' : ''}
+        <b>${formatFCFA(soldeDuMois(mk))}</b></div>
+      <button data-mois="${mk}">Verser en épargne</button>
+    </div>`).join('');
+  zone.querySelectorAll('button[data-mois]').forEach(b=>b.addEventListener('click', ()=>verserSoldeDuMois(b.dataset.mois)));
+}
+async function verserSoldeDuMois(mk){
+  const montant = soldeDuMois(mk);
+  if(!confirm(`Verser le solde de ${nomMois(mk)} (${formatFCFA(montant)}) de la caisse vers l'épargne ?`)) return;
+  // Date : dernier jour du mois, ou aujourd'hui pour le mois en cours
+  const [y,m] = mk.split('-').map(Number);
+  const fin = new Date(y, m, 0);
+  const date = mk === todayMonthKey() ? todayDateKey()
+    : `${y}-${String(m).padStart(2,'0')}-${String(fin.getDate()).padStart(2,'0')}`;
+  data.epargne.push({ date, montant, note: `Solde de ${nomMois(mk)}`, sens: 'depot', interne: false, mois: mk });
+  epargneOuverte = null;
+  renderEpargne();
+  renderDashboard();
+  await saveData();
+}
+
 let epargneOuverte = null; // index dans data.epargne de la transaction en cours de modification
 
 function echapper(t){
@@ -1190,6 +1249,7 @@ function ligneEpargneHTML(e){
 
 function renderEpargne(){
   majTotauxEpargne();
+  renderVersements();
 
   const list = document.getElementById('epargneList');
   if(data.epargne.length === 0){
@@ -1285,7 +1345,9 @@ function renderEpargne(){
   });
 }
 async function addEpargne(sens){
-  data.epargne.push({ date: todayDateKey(), montant: 0, note: '', sens: sens, interne: false });
+  // Les dépôts/retraits ajoutés à la main sont en général hors caisse
+  // (le solde du mois passe par le bouton « Verser en épargne »)
+  data.epargne.push({ date: todayDateKey(), montant: 0, note: '', sens: sens, interne: true });
   epargneOuverte = data.epargne.length - 1;
   renderEpargne();
   const champ = document.querySelector('.ep-item.ouvert .ep-montant');
