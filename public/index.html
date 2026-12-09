@@ -1191,21 +1191,19 @@ function moisDejaVerse(mk){
   const solde = soldeDuMois(mk);
   return data.epargne.some(e=>e.sens === 'depot' && (e.mois === mk || (!e.mois && !e.interne && Number(e.montant) === solde)));
 }
-// Mois proposés : le mois précédent et le mois en cours, s'ils ont un solde positif non versé
+// Mois proposés : tous les mois terminés (avant le mois en cours) qui ont
+// un solde positif pas encore versé, du plus récent au plus ancien
 function moisAVerser(){
-  const now = new Date();
-  const cles = [-1, 0].map(dec=>{
-    const d = new Date(now.getFullYear(), now.getMonth()+dec, 1);
-    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
-  });
-  return cles.filter(mk=>soldeDuMois(mk) > 0 && !moisDejaVerse(mk));
+  const enCours = todayMonthKey();
+  return Object.keys(data.months)
+    .filter(mk=>mk < enCours && soldeDuMois(mk) > 0 && !moisDejaVerse(mk))
+    .sort().reverse();
 }
 function renderVersements(){
   const zone = document.getElementById('epVersements');
-  const enCours = todayMonthKey();
   zone.innerHTML = moisAVerser().map(mk=>`
     <div class="ep-versement">
-      <div class="ep-versement-texte">Solde de ${nomMois(mk)}${mk === enCours ? ' (en cours)' : ''}
+      <div class="ep-versement-texte">Solde de ${nomMois(mk)}
         <b>${formatFCFA(soldeDuMois(mk))}</b></div>
       <button data-mois="${mk}">Verser en épargne</button>
     </div>`).join('');
@@ -1214,11 +1212,10 @@ function renderVersements(){
 async function verserSoldeDuMois(mk){
   const montant = soldeDuMois(mk);
   if(!confirm(`Verser le solde de ${nomMois(mk)} (${formatFCFA(montant)}) de la caisse vers l'épargne ?`)) return;
-  // Date : dernier jour du mois, ou aujourd'hui pour le mois en cours
+  // Date : dernier jour du mois versé
   const [y,m] = mk.split('-').map(Number);
   const fin = new Date(y, m, 0);
-  const date = mk === todayMonthKey() ? todayDateKey()
-    : `${y}-${String(m).padStart(2,'0')}-${String(fin.getDate()).padStart(2,'0')}`;
+  const date = `${y}-${String(m).padStart(2,'0')}-${String(fin.getDate()).padStart(2,'0')}`;
   data.epargne.push({ date, montant, note: `Solde de ${nomMois(mk)}`, sens: 'depot', interne: false, mois: mk });
   epargneOuverte = null;
   renderEpargne();
