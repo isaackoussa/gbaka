@@ -277,8 +277,7 @@
   .ep-edit .plein{grid-column:1 / -1;}
   .ep-edit input[type="number"].depot{color:var(--income);}
   .ep-edit input[type="number"].retrait{color:var(--expense);}
-  .ep-interne{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-soft);cursor:pointer;user-select:none;}
-  .ep-interne input{width:auto;accent-color:var(--amber);}
+  .ep-origine{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--text-soft);}
   .ep-edit-actions{display:flex;justify-content:space-between;align-items:center;}
   .ep-suppr{background:none;border:none;color:var(--expense);font-size:12.5px;cursor:pointer;padding:6px 0;}
   .ep-ok{background:var(--amber);color:#1A1512;border:none;border-radius:6px;padding:7px 16px;font-weight:600;cursor:pointer;}
@@ -514,7 +513,7 @@
       <p class="ep-resume-label">Solde épargne</p>
       <p class="ep-resume-valeur" id="soldeEpargne">0</p>
       <p class="ep-resume-detail">Dépôts <b id="totalDepots">0</b> · Retraits <b id="totalRetraits">0</b></p>
-      <p class="ep-resume-detail" id="epargneImpactLigne" hidden>Pris dans la caisse : <b id="epargneImpact">0</b></p>
+      <p class="ep-resume-detail" id="epargneImpactLigne" hidden>Venu de la caisse (net) : <b id="epargneImpact">0</b></p>
     </div>
     <div class="ep-actions">
       <button class="addbtn depot" id="btnAddDepot">+ Dépôt</button>
@@ -650,7 +649,7 @@ function soldeEpargne(){
   return sommeEpargne('depot', false) - sommeEpargne('retrait', false);
 }
 // Ce que l'epargne a retire (net) a la caisse du gbaka.
-// Les transactions internes n'entrent pas dans ce calcul.
+// Les transactions hors caisse n'entrent pas dans ce calcul.
 function epargneImpactCaisse(){
   return sommeEpargne('depot', true) - sommeEpargne('retrait', true);
 }
@@ -1154,7 +1153,7 @@ async function verifierNotificationsAVenir(){
   await saveData();
 }
 
-// --- Épargne (compte separe, avec transactions internes) ---
+// --- Épargne (compte separe ; e.interne = argent qui ne passe pas par la caisse) ---
 function majTotauxEpargne(){
   const solde = soldeEpargne();
   const soldeEl = document.getElementById('soldeEpargne');
@@ -1162,7 +1161,7 @@ function majTotauxEpargne(){
   soldeEl.className = 'ep-resume-valeur' + (solde < 0 ? ' negatif' : '');
   document.getElementById('totalDepots').textContent = formatFCFA(sommeEpargne('depot', false));
   document.getElementById('totalRetraits').textContent = formatFCFA(sommeEpargne('retrait', false));
-  // "Pris dans la caisse" n'est utile que s'il y a des transactions hors caisse
+  // "Venu de la caisse" n'est utile que s'il y a des transactions hors caisse
   const aDesInternes = data.epargne.some(e=>e.interne);
   document.getElementById('epargneImpactLigne').hidden = !aDesInternes;
   document.getElementById('epargneImpact').textContent = formatFCFA(epargneImpactCaisse());
@@ -1215,9 +1214,12 @@ function renderEpargne(){
         <input type="date" class="ep-date" value="${e.date || todayDateKey()}" aria-label="Date">
         <input type="number" inputmode="numeric" class="ep-montant plein ${sens}" placeholder="Montant (FCFA)" value="${e.montant || ''}" aria-label="Montant">
         <input type="text" class="ep-note plein" placeholder="Note (facultatif)" value="${echapper(e.note)}" aria-label="Note">
-        <label class="ep-interne plein">
-          <input type="checkbox" class="ep-interne-chk" ${e.interne ? 'checked' : ''}>
-          Hors caisse (n'affecte pas la caisse du gbaka)
+        <label class="ep-origine plein">
+          <span>${sens === 'retrait' ? 'Où va l\'argent ?' : 'D\'où vient l\'argent ?'}</span>
+          <select class="ep-origine-choix">
+            <option value="caisse" ${e.interne ? '' : 'selected'}>${sens === 'retrait' ? 'Dans la caisse du gbaka' : 'De la caisse du gbaka'}</option>
+            <option value="ailleurs" ${e.interne ? 'selected' : ''}>${sens === 'retrait' ? 'Ailleurs (usage perso, autre…)' : 'D\'ailleurs (poche, autre revenu…)'}</option>
+          </select>
         </label>
         <div class="ep-edit-actions plein">
           <button class="ep-suppr">Supprimer</button>
@@ -1243,8 +1245,8 @@ function renderEpargne(){
       renderEpargne();
       renderDashboard();
     });
-    item.querySelector('.ep-interne-chk').addEventListener('change', async (ev)=>{
-      e.interne = ev.target.checked;
+    item.querySelector('.ep-origine-choix').addEventListener('change', async (ev)=>{
+      e.interne = ev.target.value === 'ailleurs';
       majLigne();
       majTotauxEpargne();
       renderDashboard();
@@ -1424,7 +1426,7 @@ function renderHistorique(){
     });
   });
   (data.epargne||[]).forEach(e=>{
-    // Les transactions internes ne passent pas par la caisse : hors historique
+    // Les transactions hors caisse ne passent pas par la caisse : hors historique
     if(Number(e.montant) > 0 && !e.interne){
       const versEpargne = e.sens !== 'retrait';
       const libelle = versEpargne ? '🏦 Dépôt épargne' : '🏦 Retrait épargne';
