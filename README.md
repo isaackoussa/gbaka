@@ -34,7 +34,6 @@ Dans **Project configuration → Environment variables** :
 |---|---|
 | `NETLIFY_SITE_ID` | Project ID de ton site (Project details) |
 | `NETLIFY_AUTH_TOKEN` | Ton jeton d'accès personnel (User settings → Applications → Personal access tokens) |
-| `GBAKA_CODE` | Le code secret de ton choix. L'app le demande une fois sur chaque appareil ; sans lui, personne ne peut lire ni modifier tes données. |
 
 Puis **Deploys → Trigger deploy → Deploy site**.
 

@@ -2,15 +2,12 @@
 // synchronisées entre tous les appareils utilisant ce site.
 //
 // Protections :
-// - Code secret : chaque requête doit envoyer l'en-tête `x-gbaka-code`, égal à
-//   la variable d'environnement GBAKA_CODE.
 // - Sauvegardes : avant d'écraser les données, une copie datée est gardée
 //   (au plus une par heure, les MAX_SAUVEGARDES plus récentes).
 // - Modifications simultanées : chaque version porte un numéro (`rev`). Une
 //   sauvegarde envoyée avec un numéro périmé est refusée (409) au lieu
 //   d'écraser ce qu'un autre appareil vient d'enregistrer.
 
-const crypto = require('crypto');
 const { getStore } = require('@netlify/blobs');
 
 const CLE_DONNEES = 'gbaka-data';
@@ -24,13 +21,6 @@ function reponse(statusCode, body){
     headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
     body: JSON.stringify(body)
   };
-}
-
-function codeValide(recu, attendu){
-  // Comparaison à temps constant (on compare des empreintes de même longueur)
-  const a = crypto.createHash('sha256').update(String(recu || '')).digest();
-  const b = crypto.createHash('sha256').update(String(attendu)).digest();
-  return crypto.timingSafeEqual(a, b);
 }
 
 function donneesValides(value){
@@ -80,20 +70,10 @@ async function ecrire(store, actuel, nouvelleValeur){
 exports.handler = async (event) => {
   const siteID = process.env.NETLIFY_SITE_ID;
   const token = process.env.NETLIFY_AUTH_TOKEN;
-  const codeAttendu = process.env.GBAKA_CODE;
 
   if (!siteID || !token) {
     return reponse(500, { error: "NETLIFY_SITE_ID ou NETLIFY_AUTH_TOKEN manquant dans les variables d'environnement." });
   }
-  if (!codeAttendu) {
-    return reponse(500, { error: "GBAKA_CODE manquant : ajoutez le code secret dans les variables d'environnement Netlify, puis redéployez." });
-  }
-
-  const headers = event.headers || {};
-  if (!codeValide(headers['x-gbaka-code'], codeAttendu)) {
-    return reponse(401, { error: 'Code incorrect' });
-  }
-
   const store = getStore({ name: 'gbaka-donnees', siteID, token, consistency: 'strong' });
   const params = event.queryStringParameters || {};
 
